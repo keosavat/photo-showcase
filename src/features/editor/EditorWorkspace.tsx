@@ -17,7 +17,11 @@ const LAYOUTS: { label: string; value: SheetLayout }[] = [
   { label: 'ຮູບດຽວ', value: 'single' },
 ];
 
-const BG_PRESETS = ['#FFFFFF', '#F2F2F2', '#0F766E', '#1C1C1E', '#000080'];
+const BG_PRESETS = [
+  '#FFFFFF', '#F2F2F2', '#E8EDF2', '#DDEBF7', '#B9D4F1', '#8AB4E8',
+  '#5A8FD6', '#2E6FC7', '#173A7A', '#0F766E', '#15803D', '#B91C1C',
+  '#7C3AED', '#F7E7CE', '#1C1C1E',
+];
 
 export const EditorWorkspace: React.FC = () => {
   const { photoUrl, layout, bgColor, brightness, contrast, setPhotoUrl, setLayout, setBgColor, setBrightness, setContrast } =

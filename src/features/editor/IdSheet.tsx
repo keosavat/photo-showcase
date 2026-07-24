@@ -26,6 +26,18 @@ const Cell: React.FC<{ src: string | null; brightness: number; contrast: number;
   </div>
 );
 
+/** Small social/contact chip; renders nothing when the value is empty. */
+const Chip: React.FC<{ bg: string; label: string; value?: string }> = ({ bg, label, value }) =>
+  value ? (
+    <span
+      className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium text-white"
+      style={{ backgroundColor: bg }}
+    >
+      <span className="font-bold">{label}</span>
+      <span className="opacity-95">{value}</span>
+    </span>
+  ) : null;
+
 /**
  * IdSheet — composes the uploaded portrait into a print-ready ID-photo sheet
  * (big preview + grid of copies + studio branding), like the reference samples.
@@ -67,22 +79,32 @@ export const IdSheet: React.FC = () => {
 
       {(layout === 'grid6' || layout === 'grid8') && grid(gridCount)}
 
-      {/* Studio branding footer (from Brand Kit) */}
+      {/* Studio branding footer (from Brand Kit) — premium, shows all details */}
       <div
-        className="mt-3 rounded-md px-3 py-2 flex items-center gap-3 text-white"
-        style={{ backgroundColor: primary }}
+        className="mt-3 rounded-xl px-4 py-3 text-white shadow-lg"
+        style={{ background: `linear-gradient(135deg, ${primary}, color-mix(in srgb, ${primary} 55%, #000))` }}
       >
-        {p.logoUrl ? (
-          <img
-            src={p.logoUrl}
-            alt="logo"
-            className="h-9 w-9 rounded object-cover bg-white shrink-0"
-            crossOrigin="anonymous"
-          />
-        ) : null}
-        <div className="leading-tight min-w-0">
-          <div className="font-semibold text-sm truncate">{p.storeName || 'Studio'}</div>
-          <div className="text-xs opacity-90 truncate">ຮູບຕິດບັດ · {p.phone || ''}</div>
+        <div className="flex items-center gap-3">
+          {p.logoUrl ? (
+            <img
+              src={p.logoUrl}
+              alt="logo"
+              className="h-14 w-14 rounded-lg object-cover bg-white p-0.5 shrink-0"
+              crossOrigin="anonymous"
+            />
+          ) : null}
+          <div className="min-w-0 flex-1">
+            <div className="text-base font-bold leading-tight truncate">{p.storeName || 'Studio'}</div>
+            {p.services ? <div className="text-[11px] opacity-95 truncate">{p.services}</div> : null}
+            {p.address ? <div className="text-[10px] opacity-85 truncate">📍 {p.address}</div> : null}
+          </div>
+        </div>
+        <div className="mt-2.5 flex flex-wrap gap-1.5">
+          <Chip bg="rgba(255,255,255,0.18)" label="☎" value={p.phone} />
+          <Chip bg="#25D366" label="WhatsApp" value={p.whatsapp} />
+          <Chip bg="#1877F2" label="Facebook" value={p.facebook} />
+          <Chip bg="#111827" label="TikTok" value={p.tiktok} />
+          <Chip bg="#06C755" label="LINE" value={p.line} />
         </div>
       </div>
     </div>

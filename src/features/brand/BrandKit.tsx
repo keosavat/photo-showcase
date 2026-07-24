@@ -71,22 +71,44 @@ export const BrandKit: React.FC = () => {
           <CardHeader>
             <CardTitle>ຂໍ້ມູນຮ້ານຄ້າ</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="space-y-2">
+          <CardContent className="space-y-3">
+            <div className="space-y-1.5">
               <Label>ຊື່ຮ້ານຄ້າ (Store Name)</Label>
               <Input value={profile.storeName ?? ''} onChange={(e) => setField('storeName', e.target.value)} />
             </div>
-            <div className="space-y-2">
-              <Label>ລາຍລະອຽດ (Description)</Label>
-              <Input value={profile.description ?? ''} onChange={(e) => setField('description', e.target.value)} />
+            <div className="space-y-1.5">
+              <Label>ບໍລິການ (Services)</Label>
+              <Input
+                value={profile.services ?? ''}
+                onChange={(e) => setField('services', e.target.value)}
+                placeholder="ຮັບແຕ່ງຮູບຕິດບັດທຸກປະເພດ"
+              />
             </div>
-            <div className="space-y-2">
-              <Label>ເບີໂທ (Phone)</Label>
-              <Input value={profile.phone ?? ''} onChange={(e) => setField('phone', e.target.value)} />
+            <div className="space-y-1.5">
+              <Label>ສະຖານທີ່ (Address)</Label>
+              <Input value={profile.address ?? ''} onChange={(e) => setField('address', e.target.value)} />
             </div>
-            <div className="space-y-2">
-              <Label>ເຟສບຸກ (Facebook)</Label>
-              <Input value={profile.facebook ?? ''} onChange={(e) => setField('facebook', e.target.value)} />
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label>ເບີໂທ (Phone)</Label>
+                <Input value={profile.phone ?? ''} onChange={(e) => setField('phone', e.target.value)} />
+              </div>
+              <div className="space-y-1.5">
+                <Label>WhatsApp</Label>
+                <Input value={profile.whatsapp ?? ''} onChange={(e) => setField('whatsapp', e.target.value)} />
+              </div>
+              <div className="space-y-1.5">
+                <Label>Facebook</Label>
+                <Input value={profile.facebook ?? ''} onChange={(e) => setField('facebook', e.target.value)} />
+              </div>
+              <div className="space-y-1.5">
+                <Label>TikTok</Label>
+                <Input value={profile.tiktok ?? ''} onChange={(e) => setField('tiktok', e.target.value)} />
+              </div>
+              <div className="space-y-1.5">
+                <Label>Line</Label>
+                <Input value={profile.line ?? ''} onChange={(e) => setField('line', e.target.value)} />
+              </div>
             </div>
           </CardContent>
         </Card>

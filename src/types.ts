@@ -7,11 +7,14 @@
 /** Brand profile — store identity fetched from the host DB (Google Sheets). */
 export interface BrandProfile {
   storeName: string;
+  /** Short services line, e.g. "ຮັບແຕ່ງຮູບຕິດບັດທຸກປະເພດ". */
+  services?: string;
   description?: string;
   phone?: string;
   whatsapp?: string;
   facebook?: string;
   tiktok?: string;
+  line?: string;
   instagram?: string;
   website?: string;
   address?: string;

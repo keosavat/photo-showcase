@@ -1,128 +1,134 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { PropertyPanel } from '@/components/shared/PropertyPanel';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
-import { PreviewEngine, type PreviewFormat } from '@/preview/PreviewEngine';
-import { useEditorStore } from '@/store/useEditorStore';
+import { Upload } from 'lucide-react';
+import { IdSheet } from './IdSheet';
+import { useEditorStore, type SheetLayout } from '@/store/useEditorStore';
 import { useExport } from '@/hooks/useExport';
 import { useModule } from '@/store/moduleContext';
+import { fileToDataUrl } from '@/utils/uploadImage';
 
-const FORMATS: { label: string, value: PreviewFormat }[] = [
-  { label: 'Square (1:1)', value: 'square' },
-  { label: 'Portrait (4:5)', value: 'portrait' },
-  { label: 'Story (9:16)', value: 'story' },
-  { label: 'Landscape (16:9)', value: 'landscape' },
+const LAYOUTS: { label: string; value: SheetLayout }[] = [
+  { label: 'ໃຫຍ່ + 6 ຮູບ', value: 'sheet' },
+  { label: '6 ຮູບ', value: 'grid6' },
+  { label: '8 ຮູບ', value: 'grid8' },
+  { label: 'ຮູບດຽວ', value: 'single' },
 ];
 
+const BG_PRESETS = ['#FFFFFF', '#F2F2F2', '#0F766E', '#1C1C1E', '#000080'];
+
 export const EditorWorkspace: React.FC = () => {
-  const { format, bgColor, brightness, contrast, setFormat, setBgColor, setBrightness, setContrast } = useEditorStore();
+  const { photoUrl, layout, bgColor, brightness, contrast, setPhotoUrl, setLayout, setBgColor, setBrightness, setContrast } =
+    useEditorStore();
   const { exportImage } = useExport();
   const { onExportImage } = useModule();
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  const handlePhoto = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const dataUrl = await fileToDataUrl(file);
+    setPhotoUrl(dataUrl);
+    if (fileRef.current) fileRef.current.value = '';
+  };
 
   const handleExport = async () => {
-    const dataUrl = await exportImage('preview-container', `export-${format}-${Date.now()}`, 'png');
+    const dataUrl = await exportImage('id-sheet', `id-sheet-${layout}-${Date.now()}`, 'png');
     if (dataUrl && onExportImage) onExportImage(dataUrl);
   };
 
   return (
     <div className="flex h-full w-full animate-in fade-in">
-      {/* Canvas Area */}
-      <div className="flex-1 flex flex-col p-8 bg-muted/30">
-        <div className="flex items-center gap-2 mb-6 pb-4 border-b border-border/50">
-          <span className="text-sm font-medium mr-4">Preview Size:</span>
-          {FORMATS.map(f => (
-            <Button 
-              key={f.value}
-              variant={format === f.value ? 'default' : 'outline'}
+      {/* Canvas */}
+      <div className="flex-1 flex flex-col p-8 bg-muted/30 overflow-auto">
+        <div className="flex items-center gap-2 mb-6 pb-4 border-b border-border/50 flex-wrap">
+          <span className="text-sm font-medium mr-2">ຮູບແບບແຜ່ນ / Layout:</span>
+          {LAYOUTS.map((l) => (
+            <Button
+              key={l.value}
+              variant={layout === l.value ? 'default' : 'outline'}
               size="sm"
-              onClick={() => setFormat(f.value)}
+              onClick={() => setLayout(l.value)}
             >
-              {f.label}
+              {l.label}
             </Button>
           ))}
         </div>
-        
-        <div className="flex-1 flex items-center justify-center relative overflow-hidden">
-          <div id="preview-container" className="p-4 rounded-xl flex items-center justify-center">
-             <PreviewEngine 
-               format={format} 
-               config={{ backgroundColor: bgColor, brightness, contrast }} 
-             />
-          </div>
+        <div className="flex-1 flex items-start justify-center">
+          <IdSheet />
         </div>
       </div>
 
-      {/* Properties Panel */}
+      {/* Properties */}
       <div className="w-80 bg-surface border-l border-border h-full overflow-y-auto pb-20 shrink-0">
         <div className="p-4 border-b border-border flex justify-between items-center">
-          <h2 className="font-semibold">ການຕັ້ງຄ່າ (Properties)</h2>
-          <Button size="sm" onClick={handleExport} className="bg-accent-emerald hover:bg-accent-emerald/90 text-white shadow-sm">
-            ສົ່ງອອກ
+          <h2 className="font-semibold">ຕັ້ງຄ່າ (Properties)</h2>
+          <Button
+            size="sm"
+            onClick={handleExport}
+            disabled={!photoUrl}
+            className="bg-accent-emerald hover:bg-accent-emerald/90 text-white shadow-sm"
+          >
+            ສົ່ງອອກ / Export
           </Button>
         </div>
-        
-        <PropertyPanel title="ສີ ແລະ ພື້ນຫຼັງ (Colors)">
-          <div className="space-y-4">
-             <div className="flex items-center justify-between">
-                <Label className="text-sm text-foreground/80">ພື້ນຫຼັງ (Background)</Label>
-                <div className="flex gap-2">
-                   {['#FFFFFF', '#1C1C1E', '#F7E7CE', '#000080'].map(c => (
-                     <div
-                       key={c}
-                       className="w-6 h-6 rounded-full border border-border cursor-pointer transition-transform hover:scale-110"
-                       style={{ backgroundColor: c }}
-                       onClick={() => setBgColor(c)}
-                     />
-                   ))}
-                </div>
-             </div>
-             {/* Full color picker — any color, not just presets */}
-             <div className="flex items-center gap-2">
-               <input
-                 type="color"
-                 value={bgColor}
-                 onChange={(e) => setBgColor(e.target.value)}
-                 className="h-9 w-12 rounded border border-border bg-transparent cursor-pointer p-0"
-                 title="ເລືອກສີເອງ / Pick any color"
-               />
-               <input
-                 value={bgColor}
-                 onChange={(e) => setBgColor(e.target.value)}
-                 className="flex-1 rounded-md border border-border bg-transparent px-2 py-1.5 text-sm uppercase"
-                 placeholder="#RRGGBB"
-               />
-             </div>
+
+        <PropertyPanel title="ຮູບ (Photo)">
+          <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handlePhoto} />
+          <Button variant="outline" className="w-full gap-2" onClick={() => fileRef.current?.click()}>
+            <Upload className="h-4 w-4" />
+            {photoUrl ? 'ປ່ຽນຮູບ / Change photo' : 'ອັບໂຫຼດຮູບ / Upload photo'}
+          </Button>
+          <p className="text-xs text-muted-foreground mt-2">
+            ແນະນຳ: ອັບຮູບພື້ນຂາວ/ຕັດພື້ນແລ້ວ ເພື່ອຜົນທີ່ດີ.
+          </p>
+        </PropertyPanel>
+
+        <PropertyPanel title="ພື້ນຫຼັງ (Background)">
+          <div className="flex items-center gap-2 flex-wrap mb-3">
+            {BG_PRESETS.map((c) => (
+              <div
+                key={c}
+                className="w-6 h-6 rounded-full border border-border cursor-pointer transition-transform hover:scale-110"
+                style={{ backgroundColor: c }}
+                onClick={() => setBgColor(c)}
+              />
+            ))}
+          </div>
+          <div className="flex items-center gap-2">
+            <input
+              type="color"
+              value={bgColor}
+              onChange={(e) => setBgColor(e.target.value)}
+              className="h-9 w-12 rounded border border-border bg-transparent cursor-pointer p-0"
+              title="ເລືອກສີເອງ"
+            />
+            <input
+              value={bgColor}
+              onChange={(e) => setBgColor(e.target.value)}
+              className="flex-1 rounded-md border border-border bg-transparent px-2 py-1.5 text-sm uppercase"
+              placeholder="#RRGGBB"
+            />
           </div>
         </PropertyPanel>
 
-        <PropertyPanel title="ຮູບພາບ (Image Settings)">
+        <PropertyPanel title="ປັບຮູບ (Image Settings)">
           <div className="space-y-6">
             <div className="space-y-2">
               <div className="flex justify-between text-xs">
                 <Label>ຄວາມສະຫວ່າງ (Brightness)</Label>
                 <span>{brightness}%</span>
               </div>
-              <Slider 
-                value={[brightness]} 
-                max={200} 
-                min={0}
-                step={1} 
-                onValueChange={(v) => setBrightness(v[0])}
-              />
+              <Slider value={[brightness]} max={200} min={0} step={1} onValueChange={(v) => setBrightness(v[0])} />
             </div>
             <div className="space-y-2">
               <div className="flex justify-between text-xs">
                 <Label>ຄວາມຄົມຊັດ (Contrast)</Label>
                 <span>{contrast}%</span>
               </div>
-              <Slider 
-                value={[contrast]} 
-                max={200} 
-                min={0}
-                step={1} 
-                onValueChange={(v) => setContrast(v[0])}
-              />
+              <Slider value={[contrast]} max={200} min={0} step={1} onValueChange={(v) => setContrast(v[0])} />
             </div>
           </div>
         </PropertyPanel>

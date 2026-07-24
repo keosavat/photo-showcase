@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { ColorPicker } from '@/components/shared/ColorPicker';
 import { Upload, Loader2 } from 'lucide-react';
 import { useModule } from '@/store/moduleContext';
-import { uploadToImgBB } from '@/utils/uploadImage';
+import { uploadToImgBB, fileToDataUrl } from '@/utils/uploadImage';
 import type { BrandProfile, BrandSettings } from '@/types';
 
 export const BrandKit: React.FC = () => {
@@ -30,7 +30,14 @@ export const BrandKit: React.FC = () => {
       setField('logoUrl', url);
       setMsg({ text: 'ອັບໂຫຼດໂລໂກ້ສຳເລັດ / Logo uploaded' });
     } catch (err) {
-      setMsg({ text: '⚠️ ' + (err instanceof Error ? err.message : String(err)), error: true });
+      // Fallback (no ImgBB key / upload failed): show the logo locally via a data URL.
+      try {
+        const dataUrl = await fileToDataUrl(file);
+        setField('logoUrl', dataUrl);
+        setMsg({ text: 'ໃຊ້ຮູບແບບ local (ຕັ້ງ VITE_IMGBB_KEY ເພື່ອບັນທຶກຖາວອນ) / shown locally' });
+      } catch {
+        setMsg({ text: '⚠️ ' + (err instanceof Error ? err.message : String(err)), error: true });
+      }
     } finally {
       setUploading(false);
       if (fileRef.current) fileRef.current.value = '';

@@ -68,7 +68,7 @@ export const EditorWorkspace: React.FC = () => {
                 <Label className="text-sm text-foreground/80">ພື້ນຫຼັງ (Background)</Label>
                 <div className="flex gap-2">
                    {['#FFFFFF', '#1C1C1E', '#F7E7CE', '#000080'].map(c => (
-                     <div 
+                     <div
                        key={c}
                        className="w-6 h-6 rounded-full border border-border cursor-pointer transition-transform hover:scale-110"
                        style={{ backgroundColor: c }}
@@ -76,6 +76,22 @@ export const EditorWorkspace: React.FC = () => {
                      />
                    ))}
                 </div>
+             </div>
+             {/* Full color picker — any color, not just presets */}
+             <div className="flex items-center gap-2">
+               <input
+                 type="color"
+                 value={bgColor}
+                 onChange={(e) => setBgColor(e.target.value)}
+                 className="h-9 w-12 rounded border border-border bg-transparent cursor-pointer p-0"
+                 title="ເລືອກສີເອງ / Pick any color"
+               />
+               <input
+                 value={bgColor}
+                 onChange={(e) => setBgColor(e.target.value)}
+                 className="flex-1 rounded-md border border-border bg-transparent px-2 py-1.5 text-sm uppercase"
+                 placeholder="#RRGGBB"
+               />
              </div>
           </div>
         </PropertyPanel>

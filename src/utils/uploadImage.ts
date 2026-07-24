@@ -11,6 +11,16 @@ export function getImgbbKey(explicit?: string): string | undefined {
   return explicit || (import.meta.env.VITE_IMGBB_KEY as string | undefined);
 }
 
+/** Read a File as a base64 data URL (used as a local fallback when no ImgBB key). */
+export function fileToDataUrl(file: File | Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(new Error('Could not read file'));
+    reader.readAsDataURL(file);
+  });
+}
+
 export interface UploadResult {
   url: string;
   deleteUrl?: string;

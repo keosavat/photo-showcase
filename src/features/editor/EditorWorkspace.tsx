@@ -1,9 +1,9 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import { PropertyPanel } from '@/components/shared/PropertyPanel';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
-import { Upload } from 'lucide-react';
+import { Upload, Download, Share2 } from 'lucide-react';
 import { IdSheet } from './IdSheet';
 import { useEditorStore, type SheetLayout } from '@/store/useEditorStore';
 import { useExport } from '@/hooks/useExport';
@@ -26,9 +26,10 @@ const BG_PRESETS = [
 export const EditorWorkspace: React.FC = () => {
   const { photoUrl, layout, bgColor, brightness, contrast, setPhotoUrl, setLayout, setBgColor, setBrightness, setContrast } =
     useEditorStore();
-  const { exportImage } = useExport();
+  const { exportImage, exportBlob } = useExport();
   const { onExportImage } = useModule();
   const fileRef = useRef<HTMLInputElement>(null);
+  const [status, setStatus] = useState('');
 
   const handlePhoto = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -38,9 +39,47 @@ export const EditorWorkspace: React.FC = () => {
     if (fileRef.current) fileRef.current.value = '';
   };
 
-  const handleExport = async () => {
+  const doDownload = async () => {
+    setStatus('ກຳລັງດາວໂຫຼດ… / preparing…');
     const dataUrl = await exportImage('id-sheet', `id-sheet-${layout}-${Date.now()}`, 'png');
-    if (dataUrl && onExportImage) onExportImage(dataUrl);
+    if (!dataUrl) {
+      setStatus('⚠️ Export ບໍ່ສຳເລັດ / export failed');
+      return;
+    }
+    if (onExportImage) onExportImage(dataUrl);
+    setStatus('✅ ດາວໂຫຼດແລ້ວ / downloaded');
+  };
+
+  const doShare = async () => {
+    setStatus('ກຳລັງກຽມແຊ… / preparing…');
+    const blob = await exportBlob('id-sheet');
+    if (!blob) {
+      setStatus('⚠️ Export ບໍ່ສຳເລັດ / export failed');
+      return;
+    }
+    const file = new File([blob], 'id-sheet.png', { type: 'image/png' });
+    const nav = navigator as Navigator & {
+      canShare?: (d?: unknown) => boolean;
+      share?: (d: unknown) => Promise<void>;
+    };
+    try {
+      if (nav.canShare && nav.share && nav.canShare({ files: [file] })) {
+        await nav.share({ files: [file], title: 'ID sheet' });
+        setStatus('');
+        return;
+      }
+    } catch {
+      /* user cancelled or unsupported → fall through to download */
+    }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'id-sheet.png';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    setStatus('ອຸປະກອນບໍ່ຮອງຮັບ share ໂດຍກົງ — ດາວໂຫຼດແທນ / downloaded instead');
   };
 
   return (
@@ -60,8 +99,20 @@ export const EditorWorkspace: React.FC = () => {
             </Button>
           ))}
         </div>
-        <div className="flex-1 flex items-start justify-center">
+        <div className="flex-1 flex items-start justify-center gap-4">
           <IdSheet />
+          {/* Actions beside the sheet */}
+          <div className="flex flex-col gap-2 pt-1 shrink-0">
+            <Button size="sm" className="gap-2" disabled={!photoUrl} onClick={doDownload}>
+              <Download className="h-4 w-4" />
+              ດາວໂຫຼດ / Download
+            </Button>
+            <Button size="sm" variant="outline" className="gap-2" disabled={!photoUrl} onClick={doShare}>
+              <Share2 className="h-4 w-4" />
+              ແຊ / Share
+            </Button>
+            {status ? <span className="text-[11px] text-muted-foreground max-w-[160px]">{status}</span> : null}
+          </div>
         </div>
       </div>
 
@@ -71,7 +122,7 @@ export const EditorWorkspace: React.FC = () => {
           <h2 className="font-semibold">ຕັ້ງຄ່າ (Properties)</h2>
           <Button
             size="sm"
-            onClick={handleExport}
+            onClick={doDownload}
             disabled={!photoUrl}
             className="bg-accent-emerald hover:bg-accent-emerald/90 text-white shadow-sm"
           >

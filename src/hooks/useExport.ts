@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { toPng, toJpeg } from 'html-to-image';
+import { toPng, toJpeg, toBlob } from 'html-to-image';
 import download from 'downloadjs';
 
 export const useExport = () => {
@@ -20,12 +20,8 @@ export const useExport = () => {
           console.error(`Element with id ${elementId} not found`);
           return null;
         }
-
-        const dataUrl =
-          format === 'png'
-            ? await toPng(node, { quality: 1, pixelRatio: 2 })
-            : await toJpeg(node, { quality: 1, pixelRatio: 2 });
-
+        const opts = { quality: 1, pixelRatio: 2 } as const;
+        const dataUrl = format === 'png' ? await toPng(node, opts) : await toJpeg(node, opts);
         download(dataUrl, `${filename}.${format}`);
         return dataUrl;
       } catch (error) {
@@ -36,5 +32,17 @@ export const useExport = () => {
     [],
   );
 
-  return { exportImage };
+  /** Render an element to a PNG Blob (for the Web Share API / uploads). */
+  const exportBlob = useCallback(async (elementId: string): Promise<Blob | null> => {
+    try {
+      const node = document.getElementById(elementId);
+      if (!node) return null;
+      return await toBlob(node, { quality: 1, pixelRatio: 2 });
+    } catch (error) {
+      console.error('Export (blob) failed:', error);
+      return null;
+    }
+  }, []);
+
+  return { exportImage, exportBlob };
 };
